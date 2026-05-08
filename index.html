@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PROVENANCE — Blockchain Fashion Authenticity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --black:    #0a0a0a;
+      --offblack: #111111;
+      --charcoal: #1c1c1c;
+      --card:     #161616;
+      --border:   #2a2a2a;
+      --gold:     #c9a84c;
+      --gold-lt:  #e2c97e;
+      --gold-dim: #7a6330;
+      --white:    #f5f0eb;
+      --muted:    #888888;
+      --error:    #c0392b;
+      --success:  #2ecc71;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Grain overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── Gold accent line top ── */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      z-index: 100;
+    }
+
+    /* ────────── NAV ────────── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 60px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(10,10,10,0.92);
+      backdrop-filter: blur(20px);
+      z-index: 50;
+    }
+
+    .nav-logo {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-logo-main {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      color: var(--white);
+    }
+
+    .nav-logo-sub {
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      text-transform: uppercase;
+      font-weight: 400;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .nav-chain {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    #connectBtn {
+      background: transparent;
+      border: 1px solid var(--gold-dim);
+      color: var(--gold);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 10px 28px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: color 0.3s, border-color 0.3s;
+    }
+
+    #connectBtn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s cubic-bezier(0.76,0,0.24,1);
+      z-index: -1;
+    }
+
+    #connectBtn:hover {
+      color: var(--black);
+      border-color: var(--gold);
+    }
+
+    #connectBtn:hover::before { transform: scaleX(1); }
+
+    #connectBtn.connected {
+      border-color: var(--gold);
+      background: rgba(201,168,76,0.08);
+      color: var(--gold-lt);
+    }
+
+    /* ────────── HERO ────────── */
+    .hero {
+      text-align: center;
+      padding: 90px 40px 70px;
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.45em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      color: var(--white);
+      animation: fadeUp 0.8s 0.1s ease both;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold-lt);
+    }
+
+    .hero-desc {
+      margin: 24px auto 0;
+      max-width: 520px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.8;
+      letter-spacing: 0.03em;
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+
+    .hero-divider {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 36px auto 0;
+      animation: expandX 1s 0.4s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes expandX {
+      from { transform: scaleX(0); opacity: 0; }
+      to   { transform: scaleX(1); opacity: 1; }
+    }
+
+    /* ────────── WALLET STATUS ────────── */
+    #walletStatus {
+      text-align: center;
+      margin: 0 auto 10px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      min-height: 20px;
+      transition: color 0.3s;
+    }
+
+    #walletStatus.connected { color: var(--gold); }
+
+    /* ────────── GRID LAYOUT ────────── */
+    .dashboard {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 40px 80px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 24px;
+    }
+
+    /* ────────── CARD ────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 40px 36px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.15s; }
+    .card:nth-child(2) { animation-delay: 0.25s; }
+    .card:nth-child(3) { animation-delay: 0.35s; grid-column: 1 / -1; }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .card:hover { border-color: #3a3a3a; transform: translateY(-2px); }
+    .card:hover::before { opacity: 1; }
+
+    .card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 24px;
+    }
+
+    .card-badge::before {
+      content: '';
+      display: inline-block;
+      width: 18px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+      color: var(--white);
+    }
+
+    .card-subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    /* ────────── FORM ELEMENTS ────────── */
+    .field {
+      margin-bottom: 20px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.62rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--offblack);
+      border: 1px solid var(--border);
+      border-radius: 0;
+      color: var(--white);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 300;
+      padding: 14px 18px;
+      outline: none;
+      transition: border-color 0.25s, background 0.25s;
+    }
+
+    .field input::placeholder { color: #444; }
+
+    .field input:focus {
+      border-color: var(--gold-dim);
+      background: #141414;
+    }
+
+    .field input:focus::placeholder { color: #666; }
+
+    /* ────────── BUTTONS ────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      cursor: pointer;
+      border: none;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: var(--black);
+      width: 100%;
+    }
+
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold-lt);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.4s cubic-bezier(0.76,0,0.24,1);
+      z-index: 0;
+    }
+
+    .btn-primary:hover::after { transform: scaleX(1); transform-origin: left; }
+    .btn-primary span { position: relative; z-index: 1; }
+
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--white);
+      flex: 1;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--muted);
+      color: var(--gold-lt);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ────────── SPINNER ────────── */
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid rgba(0,0,0,0.3);
+      border-top-color: var(--black);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: none;
+    }
+
+    .btn-primary .spinner { border-top-color: var(--black); }
+    .btn-secondary .spinner { border-color: rgba(255,255,255,0.15); border-top-color: var(--white); }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading .spinner { display: block; }
+    .loading .btn-text { display: none; }
+
+    /* ────────── OUTPUT CARD ────────── */
+    .output-card {
+      grid-column: 1 / -1;
+    }
+
+    #output {
+      background: var(--offblack);
+      border: 1px solid var(--border);
+      min-height: 140px;
+      padding: 28px 28px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.9;
+      color: var(--muted);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #output.has-content { color: var(--white); }
+
+    #output .output-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      color: #333;
+    }
+
+    #output .output-placeholder .ph-icon { font-size: 2rem; opacity: 0.4; }
+    #output .output-placeholder .ph-text {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .output-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid #1e1e1e;
+      padding-bottom: 8px;
+    }
+
+    .output-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+    .output-key {
+      color: var(--gold-dim);
+      min-width: 130px;
+      flex-shrink: 0;
+      font-size: 0.7rem;
+    }
+
+    .output-val { color: var(--white); word-break: break-all; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      padding: 3px 12px;
+      letter-spacing: 0.1em;
+    }
+
+    .status-badge.authentic {
+      background: rgba(46,204,113,0.1);
+      border: 1px solid rgba(46,204,113,0.3);
+      color: var(--success);
+    }
+
+    .status-badge.counterfeit {
+      background: rgba(192,57,43,0.1);
+      border: 1px solid rgba(192,57,43,0.3);
+      color: var(--error);
+    }
+
+    .status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    /* ────────── TOAST ────────── */
+    #toast {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      background: var(--charcoal);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      padding: 16px 24px;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      color: var(--white);
+      max-width: 320px;
+      z-index: 1000;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+    }
+
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.error { border-left-color: var(--error); }
+
+    /* ────────── STATS BAR ────────── */
+    .stats-bar {
+      max-width: 1100px;
+      margin: 0 auto 32px;
+      padding: 0 40px;
+      display: flex;
+      gap: 0;
+      border: 1px solid var(--border);
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+
+    .stat {
+      flex: 1;
+      padding: 20px 28px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .stat:last-child { border-right: none; }
+
+    .stat-icon { font-size: 1.4rem; opacity: 0.7; }
+
+    .stat-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      font-weight: 400;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ────────── FOOTER ────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-left {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.9rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    .footer-right {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: #333;
+      letter-spacing: 0.05em;
+    }
+
+    /* ────────── RESPONSIVE ────────── */
+    @media (max-width: 768px) {
+      nav { padding: 20px 24px; }
+      .nav-chain { display: none; }
+      .hero { padding: 60px 24px 50px; }
+      .dashboard { grid-template-columns: 1fr; padding: 0 24px 60px; }
+      .card:nth-child(3) { grid-column: 1; }
+      .stats-bar { display: none; }
+      footer { flex-direction: column; gap: 12px; text-align: center; padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAV ── -->
+  <nav>
+    <div class="nav-logo">
+      <span class="nav-logo-main">PROVENANCE</span>
+      <span class="nav-logo-sub">Blockchain Authenticity Protocol</span>
+    </div>
+    <div class="nav-right">
+      <span class="nav-chain" id="networkLabel">— Network —</span>
+    <button id="connectBtn" onclick="handleWalletBtn()">◆ Connect Wallet</button>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <p class="hero-eyebrow">◆ Immutable · Verifiable · Authentic</p>
+    <h1 class="hero-title">The <em>truth</em> behind<br>every garment</h1>
+    <p class="hero-desc">Register fashion pieces on-chain. Verify authenticity in seconds. End counterfeiting for good.</p>
+    <div class="hero-divider"></div>
+    <p id="walletStatus" style="margin-top: 24px;">Connect your wallet to begin</p>
+  </section>
+
+  <!-- ── STATS BAR ── -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-icon">🧵</div>
+      <div class="stat-info">
+        <div class="stat-value" id="statProducts">—</div>
+        <div class="stat-label">Products Registered</div>
+      </div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon">🔍</div>
+      <div class="stat-info">
+        <div class="stat-value" id="statVerified">—</div>
+        <div class="stat-label">Verifications Today</div>
+      </div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon">🌐</div>
+      <div class="stat-info">
+        <div class="stat-value" id="statNetwork">—</div>
+        <div class="stat-label">Network</div>
+      </div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon">🔒</div>
+      <div class="stat-info">
+        <div class="stat-value">100%</div>
+        <div class="stat-label">Tamper-Proof</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DASHBOARD GRID ── -->
+  <div class="dashboard">
+
+    <!-- CARD 1: ADD PRODUCT -->
+    <div class="card">
+      <span class="card-badge">Protocol · 01</span>
+      <h2 class="card-title">Register Product</h2>
+      <p class="card-subtitle">Mint an immutable authenticity record for a new fashion item on the blockchain.</p>
+
+      <div class="field">
+        <label>Product Name</label>
+        <input type="text" id="productName" placeholder="e.g. Le Noir Trench Coat"/>
+      </div>
+      <div class="field">
+        <label>Brand</label>
+        <input type="text" id="productBrand" placeholder="e.g. Maison Virtuelle"/>
+      </div>
+      <div class="field">
+        <label>Origin</label>
+        <input type="text" id="productOrigin" placeholder="e.g. Paris, France"/>
+      </div>
+
+      <button class="btn btn-primary" id="addBtn" onclick="addProduct()">
+        <div class="spinner"></div>
+        <span class="btn-text">⟢ Register on Chain</span>
+      </button>
+    </div>
+
+    <!-- CARD 2: VERIFY PRODUCT -->
+    <div class="card">
+      <span class="card-badge">Protocol · 02</span>
+      <h2 class="card-title">Verify Authenticity</h2>
+      <p class="card-subtitle">Authenticate any registered item or retrieve its complete provenance record by ID.</p>
+
+      <div class="field">
+        <label>Product ID</label>
+        <input type="number" id="productId" placeholder="e.g. 0" min="0"/>
+      </div>
+
+      <div style="margin-bottom: 20px; height: 60px;"></div>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary" id="verifyBtn" onclick="verify()">
+          <div class="spinner"></div>
+          <span class="btn-text">✦ Verify</span>
+        </button>
+        <button class="btn btn-secondary" id="detailsBtn" onclick="getDetails()">
+          <div class="spinner"></div>
+          <span class="btn-text">◎ Get Details</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CARD 3: OUTPUT -->
+    <div class="card output-card">
+      <span class="card-badge">Protocol · 03</span>
+      <h2 class="card-title">Chain Response</h2>
+      <p class="card-subtitle">On-chain data will appear below. All records are permanently stored and immutable.</p>
+
+      <div id="output">
+        <div class="output-placeholder">
+          <span class="ph-icon">◈</span>
+          <span class="ph-text">Awaiting blockchain query</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <span class="footer-left">PROVENANCE — Blockchain Fashion Authenticity</span>
+    <span class="footer-right">Powered by Ethereum · ethers.js v6</span>
+  </footer>
+
+  <!-- ── TOAST ── -->
+  <div id="toast"></div>
+
+  <!-- ethers.js v6 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
